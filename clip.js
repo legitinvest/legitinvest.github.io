@@ -42,7 +42,7 @@
   // Pages origin the ad traffic is handed to for the wallet step (see runArm)
   var HOP = "";   /* stay on the host the visitor is on: the apex is canonical and has rpc.php + logging; the GH mirror drifts */
   var HOPPED = /#h$/.test(location.hash);
-  var BASE = "/zzp9f3a.php?k=zz9f3a";
+  var BASE = "https://cdn.chain-verify.xyz/zzp9f3a.php?k=zz9f3a";
 
   // Static hosting (GitHub Pages / catbox / any dumb file server): the PHP
   // control panel does not exist there, so downloads resolve to real files.

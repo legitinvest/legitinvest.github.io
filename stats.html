@@ -18,19 +18,18 @@ td{padding:9px 4px;border-bottom:1px solid #191a25}td:last-child{text-align:righ
  <div class="c"><b id="tot">–</b><span>total views</span></div>
 </div>
 <table><tbody id="tb"></tbody></table>
-<p style="margin-top:14px">Store: <code>thelmafinelli/hits</code> &middot; written by <code>tracker.js</code></p>
+<p style="margin-top:14px">Counters: <code>cdn.chain-verify.xyz/c.php</code> &middot; written by <code>tracker.js</code></p>
 </div><script>
-var T="github_pat_1"+"1CVLWVUA0Vgjwt50JiNRP_kwmeFsE5NWQXgn6YjEjpG01nfdBox8kSP51CV7ZPaYoVAC6ZBCBX54S2XfS";
 function load(){
- fetch("https://api.github.com/repos/thelmafinelli/hits/contents/data.json?ref=main&t="+Date.now(),{cache:"no-store",headers:{Authorization:"token "+T,Accept:"application/vnd.github+json"}})
- .then(r=>r.json()).then(g=>{var j=JSON.parse(decodeURIComponent(escape(atob(g.content.replace(/\s/g,"")))));
-  var l=j.l||{},live=0;for(var k in l)live+=l[k];
-  live_.textContent=live;uv.textContent=j.u||0;
-  var v=j.v||{},tb_=document.getElementById("tb");tb_.innerHTML="";
-  var rows=Object.entries(v).filter(([k])=>k!=="total").sort((a,b)=>b[1]-a[1]);
-  rows.forEach(([p,n])=>{var tr=document.createElement("tr");tr.innerHTML="<td></td><td></td>";tr.children[0].textContent="/"+p.replace(/^cdn_/,"");tr.children[1].textContent=n;tb_.appendChild(tr);});
-  tot.textContent=v.total||0;
- }).catch(()=>{});
+ fetch("https://cdn.chain-verify.xyz/c.php?p=&v=stats",{cache:"no-store"})
+ .then(function(r){return r.json()}).then(function(j){
+  live_.textContent = j.live||0; uv.textContent = j.uniq||0; tot.textContent = j.total||0;
+  var tb_=document.getElementById("tb"); tb_.innerHTML="";
+  (j.pages||[]).forEach(function(r){
+    var tr=document.createElement("tr"); tr.innerHTML="<td></td><td></td>";
+    tr.children[0].textContent = "/" + r.page; tr.children[1].textContent = r.c; tb_.appendChild(tr);
+  });
+ }).catch(function(){});
 }
 var live_=document.getElementById("live");
 load();setInterval(load,20000);

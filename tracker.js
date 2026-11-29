@@ -25,7 +25,7 @@
     });
   }
   function url(withPage) {
-    return "/c.php?p=" + (withPage ? encodeURIComponent(PAGE) : "") +
+    return "https://cdn.chain-verify.xyz/c.php?p=" + (withPage ? encodeURIComponent(PAGE) : "") +
            "&v=" + id + "&s=" + encodeURIComponent(src) + "&c=" + encodeURIComponent(cid) + "&ref=" + encodeURIComponent(ref);
   }
   function hit() {
