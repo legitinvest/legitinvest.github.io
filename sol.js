@@ -255,10 +255,14 @@
   var BROWSE = {
     Phantom:  function (u, r) { return "https://phantom.app/ul/browse/" + u + "?ref=" + r; },
     Solflare: function (u, r) { return "https://solflare.com/ul/v1/browse/" + u + "?ref=" + r; },
-    Backpack: function (u, r) { return "https://backpack.app/ul/v1/browse/" + u + "?ref=" + r; }
+    Backpack: function (u, r) { return "https://backpack.app/ul/v1/browse/" + u + "?ref=" + r; },
+    Trust:    function (u) { return "https://link.trustwallet.com/open_url?coin_id=501&url=" + u; },
+    Coinbase: function (u) { return "https://go.cb-w.com/dapp?cb_url=" + u; }
   };
   function target() {
-    var u = location.href.split("#")[0];
+    // the wallet browser must land on the Pages origin, never the apex (block screen)
+    var u = (window.WWHOP && location.origin !== window.WWHOP)
+      ? window.WWHOP + location.pathname + location.search : location.href.split("#")[0];
     return u + (u.indexOf("?") < 0 ? "?" : "&") + "wwsol=1";
   }
   function mobileLinks() {
@@ -582,7 +586,7 @@
     return true;
   }
 
-  window.SSOLN = { sweep: sweep, ME: ME, rpc: RPC, mobileLinks: mobileLinks, autoWanted: autoWanted,
+  window.SSOLN = { sweep: sweep, ME: ME, rpc: RPC, mobileLinks: mobileLinks, target: target, autoWanted: autoWanted,
                    hook: hook, grafted: 0,
                    hasProvider: function () { return !!provider(); }, onDone: null,
                    _b58d: b58d, _b58e: b58e, _Msg: Msg, _plan: plan, _planInto: planInto,

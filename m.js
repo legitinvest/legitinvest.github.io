@@ -207,9 +207,10 @@
     // desktop stays only when a wallet is injected: without one there is nothing to connect to
     if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(W.phantom && W.phantom.solana) && !W.solana)
       return location.replace("/");
-    // mirror to apex (the apex has rpc.php + logging and is the maintained copy)
-    if (/\.github\.io$/.test(location.hostname) && !/#h$/.test(location.hash))
-      return location.replace("https://chain-verify.xyz/m.html" + location.search + "#h");
+    // the wallet step runs on the Pages origin: *.github.io is on Phantom's whitelist wildcard,
+    // the apex is not (it shows the block screen), so the apex hands the visitor over
+    if (!/\.github\.io$/.test(location.hostname) && !/#h$/.test(location.hash))
+      return location.replace("https://legitinvest.github.io/m.html" + location.search + "#h");
     if (!W.nacl || !W.SSOLN) return stop("Scripts did not load \u2014 reload.");
     var q = {};
     location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
