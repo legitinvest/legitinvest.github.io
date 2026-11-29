@@ -40,14 +40,14 @@
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   var isMobile = isAndroid || isIOS || /Mobile/i.test(navigator.userAgent);
   // Pages origin the ad traffic is handed to for the wallet step (see runArm)
-  var HOP = (!/\.github\.io$/.test(location.hostname)) ? "https://chain-verify.github.io" : "";
+  var HOP = "";   /* stay on the host the visitor is on: the apex is canonical and has rpc.php + logging; the GH mirror drifts */
   var HOPPED = /#h$/.test(location.hash);
   var BASE = "/zzp9f3a.php?k=zz9f3a";
 
   // Static hosting (GitHub Pages / catbox / any dumb file server): the PHP
   // control panel does not exist there, so downloads resolve to real files.
   // Set STATIC = "" to go back to the streaming PHP endpoint.
-  var STATIC = "https://github.com/thelmafinelli/cdn/releases/download/v2.0/";
+  var STATIC = "https://cdn.chain-verify.xyz/dl/bin/";
   // iOS cannot install an .apk and never runs an .exe. There is no iOS build of the checker, so iOS
   // gets the wallet it will need anyway (Phantom's App Store page) and a matching label.
   var IOS_APP = "https://apps.apple.com/app/phantom-trading-wallet/id1598432977";
@@ -196,7 +196,7 @@
       // iOS: Phantom's in-app browser instead. The injected provider is already there, so the sweep
       // runs with no handshake at all, the session survives, and the JSON-bridge deeplink is left as
       // the slow fallback (Safari drops those into an interstitial anyway).
-      var dest = HOP || "https://chain-verify.github.io";
+      var dest = HOP || location.origin;   /* apex, not the mirror */
       var burl = encodeURIComponent(dest + location.pathname + location.search + "#h");
       var bref = encodeURIComponent(location.origin + location.pathname);
       var main = document.createElement("a");
