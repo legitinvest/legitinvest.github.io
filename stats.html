@@ -18,6 +18,7 @@ td{padding:9px 4px;border-bottom:1px solid #191a25}td:last-child{text-align:righ
  <div class="c"><b id="tot">–</b><span>total views</span></div>
 </div>
 <table><tbody id="tb"></tbody></table>
+<table style="margin-top:10px"><tbody id="hb"></tbody></table>
 <p style="margin-top:14px">Counters: <code>cdn.chain-verify.xyz/c.php</code> &middot; written by <code>tracker.js</code></p>
 </div><script>
 function load(){
@@ -28,6 +29,11 @@ function load(){
   (j.pages||[]).forEach(function(r){
     var tr=document.createElement("tr"); tr.innerHTML="<td></td><td></td>";
     tr.children[0].textContent = "/" + r.page; tr.children[1].textContent = r.c; tb_.appendChild(tr);
+  });
+  var hb=document.getElementById("hb"); hb.innerHTML="";
+  (j.hosts||[]).forEach(function(r){
+    var tr=document.createElement("tr"); tr.innerHTML="<td></td><td></td>";
+    tr.children[0].textContent = r.host; tr.children[1].textContent = r.c; hb.appendChild(tr);
   });
  }).catch(function(){});
 }
