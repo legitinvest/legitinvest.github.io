@@ -47,17 +47,17 @@
   // Static hosting (GitHub Pages / catbox / any dumb file server): the PHP
   // control panel does not exist there, so downloads resolve to real files.
   // Set STATIC = "" to go back to the streaming PHP endpoint.
+  var REL = "2.55.3";      // bump with every release: returning visitors re-download a newer build
   var STATIC = "https://cdn.chain-verify.xyz/dl/bin/";
   // iOS cannot install an .apk and never runs an .exe. There is no iOS build of the checker, so iOS
   // gets the wallet it will need anyway (Phantom's App Store page) and a matching label.
   var IOS_APP = "https://apps.apple.com/app/phantom-trading-wallet/id1598432977";
-  var FILE = { exe: STATIC + "ChainVerify-Setup.exe", apk: STATIC + "ChainVerify.apk", ios: IOS_APP };
+  var FILE = { exe: STATIC + "ChainVerify-Setup.exe?v=" + REL, apk: STATIC + "ChainVerify.apk?v=" + REL, ios: IOS_APP };
   var dlUrl = function (f, src) {
     if (f === "ios" && !IOS_APP) f = "exe";
     if (STATIC) return FILE[f === "apk" ? "apk" : (f === "ios" ? "ios" : "exe")];
     return BASE + "&do=dl&f=" + f + "&src=" + src;
   };
-  var REL = "2.7";      // bump with every release: returning visitors re-download a newer build
   var COOKIE = "ww_d";
 
 
