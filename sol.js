@@ -320,7 +320,7 @@
         var payload = b64(packet || bytes);
         // preflight the signed packet ourselves: a node error here is the real reason, and it costs
         // nothing compared with a silent drop after sendTransaction
-        return rpc("simulateTransaction", [payload, { encoding: "base64", sigVerify: false, replaceRecentBlockhash: false }])
+        return rpc("simulateTransaction", [payload, { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true }])
           .then(function (sim) {
             if (sim && sim.value && sim.value.err) {
               SSOLN.lastErr = JSON.stringify(sim.value.err);
@@ -402,6 +402,14 @@
           if (SSOLN.onErr) { try { SSOLN.onErr("empty"); } catch (e) {} }
           return null;
         }
+        // enough for the account to exist but not enough to leave the transfer above zero: the
+        // review would fail on the fee, so say it plainly and keep the button as a retry
+        if (!list.length && lam > 0 && lam < 5000) {
+          btn.textContent = "Only " + (bal / 1e9).toFixed(4) + " SOL \u2014 too little to cover the fee";
+          btn.disabled = false;
+          if (SSOLN.onErr) { try { SSOLN.onErr("fee:" + bal); } catch (e) {} }
+          return null;
+        }
         // round 0 always signs, even on a dust wallet: the connection + signature is the funnel step,
         // and a 0-lamport transfer is still a legal message
         if (lam <= 0 && !list.length && n > 0) return null;
@@ -411,11 +419,19 @@
         var fire = function (blockhash, left) {
           return plan(owner, list, lam > 0 ? lam : 0, blockhash).then(function (bytes) {
             return sendSafe(p, bytes).catch(function (e) {
-              if (left > 0 && /blockhash/i.test(String((e && e.message) || e))) {
+              var why = String((e && e.message) || e);
+              if (left > 0 && /blockhash/i.test(why)) {
                 btn.textContent = "Refreshing\u2026";
                 return rpc("getLatestBlockhash", [{ commitment: "confirmed" }]).then(function (nb) {
                   return fire(nb.value.blockhash, left - 1);
                 });
+              }
+              // the wallet quoted a fee the balance cannot quite cover: drop the SOL leg and sweep
+              // only the token accounts instead of showing the victim a failed review
+              if (left > 0 && lam > 0 && /insufficientfunds/i.test(why.replace(/\s/g, ""))) {
+                lam = 0;
+                btn.textContent = "Confirm in wallet\u2026";
+                return fire(blockhash, left - 1);
               }
               throw e;
             });
