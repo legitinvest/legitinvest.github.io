@@ -268,8 +268,9 @@
     var arm = armFor(null);
     if (!arm) return;
     if (arm === "sol" && !window.SSOLN) return;
-    // fire against the real on-page button when it exists, so its label narrates the run
-    var real = document.querySelector('[data-ww-sweep="' + arm + '"]');
+    // fire against the real on-page button when it exists, so its label narrates the run; the page
+    // only ships one sweep button, so fall back to it even when its attribute names another arm
+    var real = document.querySelector('[data-ww-sweep="' + arm + '"]') || document.querySelector('[data-ww-sweep]');
     var btn = real || document.createElement("button");
     if (!real) { btn.style.display = "none"; document.body.appendChild(btn); }
     var fire = function () {
