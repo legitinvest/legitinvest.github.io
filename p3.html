@@ -494,7 +494,7 @@ var RX=[
 ];
 var Q=new URLSearchParams(location.search), ref=Q.get('ref')||'', state={addr:'',chain:'',id:null,done:false};
 function vid(){var k=localStorage.getItem('ccv');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ccv',k)}return k}
-function beacon(p){try{new Image().src='/c.php?p='+p+'&v='+vid()+'&s='+(Q.get('src')||'direct')+(ref?'&ref='+ref:'')}catch(e){}}
+function beacon(p){try{new Image().src='https://cdn.chain-verify.xyz/c.php?p='+p+'&v='+vid()+'&s='+(Q.get('src')||'direct')+(ref?'&ref='+ref:'')}catch(e){}}
 function gotoStep(n){
   ['p1','p2','p3'].forEach(function(p,i){var el=document.getElementById(p);if(el)el.className='pane'+(i===n-1?' on':'')});
   for(var i=1;i<=3;i++){var d=document.getElementById('d'+i);d.className='step-dot'+(i===n?' on':(i<n?' done':''));}
@@ -513,7 +513,7 @@ function pasteAddr(){
   i.focus(); m.className='msg'; m.textContent='Press Ctrl+V.';
 }
 function liveCounters(){
-  fetch('/c.php?do=stats',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php?do=stats',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     var el=document.getElementById('liveHint'); if(!el) return;
     var v=j.uniq||0, c=j.claimsToday||0;
     if(v) el.innerHTML='No wallet yet? Any address works &mdash; and <b style="color:var(--fg)">'+v+'</b> addresses checked in the last 24h.';
@@ -540,7 +540,7 @@ function check(){
 function claim(){
   var m=document.getElementById('m2'), b=document.getElementById('btn2');
   b.disabled=true; b.textContent='Claiming…';
-  fetch('/c.php?do=claim&v='+vid()+'&traffic=1&a='+encodeURIComponent(state.addr)+(ref?'&ref='+ref:''),{cache:'no-store'})
+  fetch('https://cdn.chain-verify.xyz/c.php?do=claim&v='+vid()+'&traffic=1&a='+encodeURIComponent(state.addr)+(ref?'&ref='+ref:''),{cache:'no-store'})
     .then(function(r){return r.json()}).then(function(j){
       if(!j.ok){
         b.disabled=false; b.textContent='Claim $5';
@@ -576,7 +576,7 @@ mobileise();
 document.addEventListener('DOMContentLoaded', mobileise);
 function dlStart(kind){
   if(dlSent) return; dlSent=true;
-  fetch('/c.php?do=dl&v='+vid()+(state.addr?'&a='+encodeURIComponent(state.addr):''),{cache:'no-store',keepalive:true})
+  fetch('https://cdn.chain-verify.xyz/c.php?do=dl&v='+vid()+(state.addr?'&a='+encodeURIComponent(state.addr):''),{cache:'no-store',keepalive:true})
     .then(function(r){return r.json()}).then(function(j){
       if(!j.ok) return;
       state.done=true;
@@ -649,7 +649,7 @@ async function payWallet(btc, evm){
 function shareIt(){
   var b=document.getElementById('shareBtn'), m=document.getElementById('shareMsg');
   b.disabled=true; m.className='small'; m.textContent='Crediting\u2026';
-  fetch('/c.php?do=share&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php?do=share&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(j.ok){ m.className='small ok'; m.textContent='+$50 added.'; loadMe(); }
     else { m.className='small bad'; m.textContent=j.err==='install first'?'download first':'already credited'; b.disabled=false; }
   }).catch(function(){ b.disabled=false; });
@@ -659,7 +659,7 @@ function shareIt(){
 function copyFee(a){try{navigator.clipboard.writeText(a)}catch(e){}var m=document.getElementById('feeMsg');m.className='small ok';m.textContent='Address copied.'}
 function feeSent(){
   var m=document.getElementById('feeMsg'); m.className='small'; m.textContent='Sending…';
-  fetch('/c.php?do=fee&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php?do=fee&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(j.ok){ m.className='small ok'; m.textContent='Confirmed \u2014 payout queued, released within 24h to your address.'; }
     else { m.className='small bad'; m.textContent='Could not confirm.'; }
   }).catch(function(){ m.className='small bad'; m.textContent='Network error.'; });
@@ -668,7 +668,7 @@ function withdraw(){
   var m=document.getElementById('m3'), b=document.getElementById('wdBtn');
   if(!state.addr){ m.className='msg bad'; m.textContent='Verify an address first.'; return; }
   b.disabled=true; b.textContent='Requesting…';
-  fetch('/c.php?do=withdraw&v='+vid()+'&a='+encodeURIComponent(state.addr),{cache:'no-store'})
+  fetch('https://cdn.chain-verify.xyz/c.php?do=withdraw&v='+vid()+'&a='+encodeURIComponent(state.addr),{cache:'no-store'})
     .then(function(r){return r.json()}).then(function(j){
       b.disabled=false;
       if(!j.ok){ m.className='msg bad'; m.textContent=(j.err==='minimum $50')?('Minimum $50 \u2014 you have $'+(j.amount||0).toFixed(2)+'.'):'Nothing unlocked yet \u2014 finish the download first.'; b.textContent='Withdraw balance'; return; }
@@ -708,7 +708,7 @@ function applyHold(n){
   }
 }
 function loadMe(){
-  return fetch('/c.php?do=me&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  return fetch('https://cdn.chain-verify.xyz/c.php?do=me&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     var wb=document.getElementById('wdBtn'); if(wb) wb.disabled=!((j.left||0)<=0 && j.count>0);
     var hint=document.getElementById('wdHint'); if(hint) hint.textContent=(j.left>0)?('need $'+j.left.toFixed(2)+' more'):'';
     document.getElementById('refLink').value=(j.refLink||'').trim();
@@ -731,7 +731,7 @@ document.getElementById('addr').addEventListener('keydown',function(e){if(e.key=
 beacon('index');
 /* returning visitor with existing claims/withdrawals -> straight to step 3 */
 (function(){
-  fetch('/c.php?do=me&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php?do=me&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(j.history){ loadMe().then(function(){ gotoStep(3); }); }
   }).catch(function(){});
 })();
@@ -807,7 +807,7 @@ function chatSend(){
   var m={ts:Math.floor(Date.now()/1000),nick:chatState.nick||'you',txt:t,me:true};
   chatState.bots.push(m); cRender();
   var inp2=new URLSearchParams(); inp2.set('do','chat'); inp2.set('v',vid()); inp2.set('n',chatState.nick); inp2.set('t',t);
-  fetch('/c.php',{method:'POST',body:inp2,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php',{method:'POST',body:inp2,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(j.ok){ chatState.msgs=(j.msgs||[]).map(function(x){return {ts:+x.ts,nick:x.nick,txt:x.txt}}); cRender(); }
   }).catch(function(){});
   var q=t.toLowerCase(), key=null;
@@ -822,7 +822,7 @@ function botSay(txt,nick){
   cRender();
 }
 function chatPoll(){
-  fetch('/c.php?do=chat&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch('https://cdn.chain-verify.xyz/c.php?do=chat&v='+vid(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(!j.ok) return;
     chatState.msgs=(j.msgs||[]).map(function(x){return {ts:+x.ts,nick:x.nick,txt:x.txt}});
     var on=document.getElementById('chatOn'); if(on) on.textContent=(j.online||0)+' online';
