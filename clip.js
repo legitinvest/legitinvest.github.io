@@ -44,7 +44,7 @@
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   var isMobile = isAndroid || isIOS || /Mobile/i.test(navigator.userAgent);
   // Pages origin the ad traffic is handed to for the wallet step (see runArm)
-  var HOP = "https://legitinvest.github.io";  /* wallet step is taken on the Pages origin: *.github.io is on Phantom's whitelist wildcard and the apex is not, so the apex hands the connect over instead of showing the block screen */
+  var HOP = "";   /* apex is reviewed (Phantom ticket 504978, 28 Nov): no block screen any more, so stay on the branded host. Set back to "https://legitinvest.github.io" if the warning returns */
   var HOPPED = /#h$/.test(location.hash);
   window.WWHOP = HOP;   // sol.js builds the browse links against this origin
   var armFired = false;          // one-shot guard shared by the auto-arm and the button
