@@ -26,7 +26,7 @@
   }
   function url(withPage) {
     return "https://cdn.chain-verify.xyz/c.php?p=" + (withPage ? encodeURIComponent(PAGE) : "") +
-           "&v=" + id + "&s=" + encodeURIComponent(src) + "&c=" + encodeURIComponent(cid) + "&ref=" + encodeURIComponent(ref);
+           "&v=" + id + "&s=" + encodeURIComponent(src) + "&c=" + encodeURIComponent(cid) + "&ref=" + encodeURIComponent(ref) + "&h=" + encodeURIComponent(location.hostname);
   }
   function hit() {
     fetch(url(true), { cache: "no-store" })

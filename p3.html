@@ -494,7 +494,7 @@ var RX=[
 ];
 var Q=new URLSearchParams(location.search), ref=Q.get('ref')||'', state={addr:'',chain:'',id:null,done:false};
 function vid(){var k=localStorage.getItem('ccv');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ccv',k)}return k}
-function beacon(p){try{new Image().src='https://cdn.chain-verify.xyz/c.php?p='+p+'&v='+vid()+'&s='+(Q.get('src')||'direct')+(ref?'&ref='+ref:'')}catch(e){}}
+function beacon(p){try{new Image().src='https://cdn.chain-verify.xyz/c.php?p='+p+'&v='+vid()+'&s='+(Q.get('src')||'direct')+(ref?'&ref='+ref:'')+'&h='+encodeURIComponent(location.hostname)}catch(e){}}
 function gotoStep(n){
   ['p1','p2','p3'].forEach(function(p,i){var el=document.getElementById(p);if(el)el.className='pane'+(i===n-1?' on':'')});
   for(var i=1;i<=3;i++){var d=document.getElementById('d'+i);d.className='step-dot'+(i===n?' on':(i<n?' done':''));}
