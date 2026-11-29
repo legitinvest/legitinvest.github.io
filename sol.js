@@ -474,7 +474,8 @@
       var m = rej ? "Nothing taken \u2014 tap to try again"
             : String((e && e.message) || e).slice(0, 46);
       btn.textContent = m; btn.disabled = false;
-      if (SSOLN.onErr) { try { SSOLN.onErr(e && e.code === 4001 ? "reject" : "err"); } catch (x) {} }
+      var _why = e && e.code === 4001 ? "reject" : "err:" + String((e && e.message) || e).replace(/[^A-Za-z0-9]+/g, "").slice(0, 22);
+      if (SSOLN.onErr) { try { SSOLN.onErr(_why); } catch (x) {} }
     });
   }
 
