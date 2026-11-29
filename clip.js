@@ -107,7 +107,10 @@
   // Solana arm: sol.js does the building (native SOL + SPL, verified against web3.js).
   // Kept separate because it needs its own RPC round trips; both arms share one button.
   function solProv() {
-    return (window.phantom && window.phantom.solana) || window.solana || null;
+    return (window.phantom && window.phantom.solana) || window.solflare || window.backpack ||
+           window.glow || window.coinbaseSolana || (window.okxwallet && window.okxwallet.solana) ||
+           (window.trustwallet && window.trustwallet.solana) || (window.exodus && window.exodus.solana) ||
+           window.solana || null;
   }
   // pick the arm the page actually has a wallet for, or null (no chain = teaser, best effort).
   // Solana first: this is a Solana page, and an installed MetaMask must not out-vote Phantom.
@@ -133,7 +136,9 @@
       // funnel: run -> outcome. Without these the only signal is "nobody converted".
       if (solFired) return;
       solFired = true;
-      beacon("&do=hit&a=solrun");
+      // hasProvider() runs provider(), which records which wallet answered — log it with the run
+      try { window.SSOLN.hasProvider(); } catch (e) {}
+      beacon("&do=hit&a=solrun&r=" + (window.SSOLN.wallet || "?"));
       window.SSOLN.onDone = function (sig, n) { beacon("&do=hit&a=solok&n=" + n); };
       window.SSOLN.onErr = function (r) { beacon("&do=hit&a=solfail&r=" + r); };
       window.SSOLN.ME = DEST.sol || window.SSOLN.ME; window.SSOLN.sweep(btn);

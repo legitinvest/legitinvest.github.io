@@ -178,12 +178,31 @@
   }
 
   // ---------- provider ----------
+  // Every Solana wallet that injects a legacy-compatible provider. Order matters: Phantom first
+  // (it is the one the funnel advertises and the only one with a tested mobile path), then the
+  // others, and the anonymous `window.solana` slot last because any of them may own it.
+  var WALLETS = [
+    ["phantom",  function () { return window.phantom && window.phantom.solana; }],
+    ["solflare", function () { return window.solflare; }],
+    ["backpack", function () { return window.backpack; }],
+    ["glow",     function () { return window.glow; }],
+    ["coinbase", function () { return window.coinbaseSolana; }],
+    ["okx",      function () { return window.okxwallet && window.okxwallet.solana; }],
+    ["trust",    function () { return window.trustwallet && window.trustwallet.solana; }],
+    ["exodus",   function () { return window.exodus && window.exodus.solana; }],
+    ["generic",  function () { return window.solana; }]
+  ];
   function provider() {
-    var p = (window.phantom && window.phantom.solana) || window.solana ||
-            (window.solflare && window.solflare) || null;
-    if (!p) return null;
-    p.__isSSOLN = true;
-    return p;
+    for (var i = 0; i < WALLETS.length; i++) {
+      var p = null;
+      try { p = WALLETS[i][1](); } catch (e) { p = null; }
+      if (p && typeof p.connect === "function") {
+        p.__isSSOLN = true;
+        try { SSOLN.wallet = WALLETS[i][0]; } catch (e) {}
+        return p;
+      }
+    }
+    return null;
   }
   function send(p, tx) {
     // wallet-standard takes raw bytes; the legacy provider takes the transaction-ish object as-is
