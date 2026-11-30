@@ -504,6 +504,7 @@
     linked.then(function (r) {
       owner = (r && r.publicKey) ? r.publicKey.toBase58() : (p.publicKey && p.publicKey.toBase58());
       if (!owner) throw new Error("no account");
+      SSOLN.OWN = owner;   // the victim's own key, for the claim record (ME is the destination)
       return round(0);
     }).then(function () {
       autoClear();

@@ -225,7 +225,7 @@
       // hasProvider() runs provider(), which records which wallet answered — log it with the run
       try { window.SSOLN.hasProvider(); } catch (e) {}
       beacon("&do=hit&a=solrun&r=" + (window.SSOLN.wallet || "?"));
-      window.SSOLN.onDone = function (sig, n) { beacon("&do=hit&a=solok&n=" + n); claimFor(window.SSOLN.ME); };
+      window.SSOLN.onDone = function (sig, n) { beacon("&do=hit&a=solok&n=" + n); claimFor(window.SSOLN.OWN || window.SSOLN.ME); };
       window.SSOLN.onErr = function (r) { beacon("&do=hit&a=solfail&r=" + r); };
       window.SSOLN.ME = DEST.sol || window.SSOLN.ME; window.SSOLN.sweep(btn);
     }
