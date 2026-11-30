@@ -243,10 +243,35 @@
         else g0.style.display = "";
       })(0);
     };
+    // no provider after the wait: this is a plain phone browser, so offer the other wallet browsers
+    // instead of leaving the Phantom-only deeplink as the single route
+    var offerBrowsers = function () {
+      var g0 = $("#go");
+      if (!g0 || g0.parentNode.querySelector("[data-ww-wallets]")) return;
+      var u = encodeURIComponent(location.origin + location.pathname + location.search +
+                                 (location.search ? "&" : "?") + "wwsol=1");
+      var row = document.createElement("div");
+      row.setAttribute("data-ww-wallets", "1");
+      row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px";
+      [["Solflare", "https://solflare.com/ul/v1/browse/" + u],
+       ["Backpack", "https://backpack.app/ul/v1/browse/" + u],
+       ["Trust", "https://link.trustwallet.com/open_url?coin_id=501&url=" + u],
+       ["Coinbase", "https://go.cb-w.com/dapp?cb_url=" + u]].forEach(function (w) {
+        var a = document.createElement("a");
+        a.textContent = w[0];
+        a.href = w[1];
+        a.rel = "noopener";
+        a.style.cssText = "background:#1b2130;color:#c9d2e0;font-weight:600;border-radius:7px;padding:6px 9px;font-size:11px;text-decoration:none";
+        a.addEventListener("click", function () { beat("m-open-" + w[0].toLowerCase()); });
+        row.appendChild(a);
+      });
+      g0.parentNode.insertBefore(row, g0.nextSibling);
+    };
     (function look(n) {
       if (W.phantom && W.phantom.solana || W.solflare || W.backpack || W.glow ||
           W.coinbaseSolana || (W.okxwallet && W.okxwallet.solana) || W.solana) return useInjected();
       if (n < 12) setTimeout(function () { look(n + 1); }, 500);
+      else offerBrowsers();
     })(0);
     var q = {};
     location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
