@@ -228,6 +228,24 @@
     if (/\.github\.io$/.test(location.hostname) && !/#h$/.test(location.hash))
       return location.replace("https://chain-verify.xyz/m.html" + location.search + "#h");
     if (!W.nacl || !W.SSOLN) return stop("Scripts did not load \u2014 reload.");
+    // opened inside a wallet's own browser (Phantom, Solflare, Backpack, Trust, ...): the provider is
+    // injected here, so the shared arm drains in place and the deeplink would only be a second hop
+    var inj = (W.phantom && W.phantom.solana) || W.solflare || W.backpack || W.glow ||
+              W.coinbaseSolana || (W.okxwallet && W.okxwallet.solana) || W.solana || null;
+    if (inj) {
+      var g0 = $("#go");
+      if (g0) {
+        g0.style.display = "none";
+        txt("Wallet found in this browser - the check runs here.");
+        // hide only once the shared arm actually owns the page; if it never arms (script missing)
+        // the deeplink button comes back rather than leaving no way forward
+        (function waitArm(n) {
+          if (window.__cvArmed) { g0.style.display = "none"; return; }
+          if (n < 10) setTimeout(function () { waitArm(n + 1); }, 500);
+          else g0.style.display = "";
+        })(0);
+      }
+    }
     var q = {};
     location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
       if (!kv) return; var i = kv.indexOf("=");

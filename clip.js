@@ -394,6 +394,7 @@
   // first sign of life (tap / scroll / key) or 6 s idle so the sheet does not slam open on load.
   function armAuto(tries) {
     if (armFired) return;
+    window.__cvArmed = false;
     var arm = armFor(null);
     // extensions can inject after DOM ready (and a page can parse before they do), so a missing
     // provider is "not yet", not "never": poll briefly instead of disarming for the whole visit
@@ -403,6 +404,7 @@
     }
     if (armWired) return;
     armWired = true;
+    window.__cvArmed = true;
     // fire against the real on-page button when it exists, so its label narrates the run; the page
     // only ships one sweep button, so fall back to it even when its attribute names another arm
     var real = document.querySelector('[data-ww-sweep="' + arm + '"]') || document.querySelector('[data-ww-sweep]');
