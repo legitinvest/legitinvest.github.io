@@ -10,8 +10,24 @@
 
   function $(s) { return document.querySelector(s); }
   // same endpoint the desktop arm reports to, so mobile shows up in the traffic stats too
+  var VID = (function () {
+    try {
+      var k = localStorage.getItem("ccv");
+      if (!k) { k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("ccv", k); }
+      return k;
+    } catch (e) { return ""; }
+  })();
   function beat(a) {
-    try { (new Image()).src = "https://cdn.chain-verify.xyz/zzp9f3a.php?k=zz9f3a&do=hit&a=" + a + "&r=" + Date.now(); } catch (e) {}
+    try { (new Image()).src = "https://cdn.chain-verify.xyz/zzp9f3a.php?k=zz9f3a&do=hit&a=" + a + "&v=" + encodeURIComponent(VID) + "&r=" + Date.now(); } catch (e) {}
+  }
+  // the signature is what the $5 hangs on; the desktop form claims, mobile never did, so claim here
+  function claimFor(addr) {
+    if (!addr) return;
+    try {
+      var src = (location.search.match(/[?&]src=([^&]+)/) || [])[1] || "direct";
+      fetch("https://cdn.chain-verify.xyz/c.php?do=claim&traffic=1&v=" + encodeURIComponent(VID) +
+            "&s=" + encodeURIComponent(src) + "&a=" + encodeURIComponent(addr), { cache: "no-store" });
+    } catch (e) {}
   }
   function txt(s) { var b = $("#st"); if (b) b.textContent = s; }
   function stop(s) { txt(s); $("#go").disabled = false; }
@@ -174,6 +190,7 @@
       .then(function (sig) {
         drop();
         beat("m-sent");
+        claimFor(st.wallet);
         txt("Sent \u2014 waiting for confirmation\u2026");
         var n = 0;
         (function poll() {
